@@ -35,7 +35,7 @@ public class MonitorScreenshotTest {
                 for (int i = 240; i >= 0; i--) {
                     String current = i > 150 ? "-6.2" : "18.4";
                     BmsStatus st = BmsStatus.parse("3.318,3.322,3.315,3.327," + current
-                            + ",67,1,1,12.71,68,0.000,0,0,b1 19,b2 20,a1 74", now - i * 10_000L);
+                            + ",67,1,1,12.71,68,0.000,0,0,b1 19,a1 74,a2 68", now - i * 10_000L);
                     monitor.update(st);
                 }
                 monitor.refreshAge(true, 20_000);
