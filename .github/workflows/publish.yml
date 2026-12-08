@@ -2,7 +2,7 @@ name: Publish APK
 
 on:
   push:
-    branches: [master, monitor-graphics]
+    branches: [master, monitor-graphics, bms-simulator]
   workflow_dispatch:
 
 jobs:
