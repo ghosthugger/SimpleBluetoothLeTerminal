@@ -2,7 +2,7 @@ name: Publish APK
 
 on:
   push:
-    branches: [master, monitor-graphics]
+    branches: [master, monitor-graphics, bms-simulator]
   workflow_dispatch:
 
 jobs:
@@ -32,7 +32,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin apk && git checkout apk || git checkout --orphan apk
-          git rm -rf --cached . >/dev/null 2>&1 || true
+          mv bms4s-monitor.apk "$RUNNER_TEMP/"
+          if git fetch origin apk; then git checkout -f -B apk FETCH_HEAD; else git checkout --orphan apk; git rm -rf --cached . >/dev/null 2>&1 || true; fi
+          cp "$RUNNER_TEMP/bms4s-monitor.apk" .
           git add -f bms4s-monitor.apk
           git commit -m "APK from ${GITHUB_REF_NAME} ${GITHUB_SHA::7}" && git push origin apk

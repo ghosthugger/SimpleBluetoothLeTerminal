@@ -158,16 +158,16 @@ public class DevicesFragment extends ListFragment {
         super.onResume();
         getActivity().registerReceiver(discoveryBroadcastReceiver, discoveryIntentFilter);
         if(bluetoothAdapter == null) {
-            setEmptyText("<bluetooth LE not supported>");
+            setEmptyText("<bluetooth LE not supported>\n\nuse SIMULATOR to try the app");
         } else if(!bluetoothAdapter.isEnabled()) {
-            setEmptyText("<bluetooth is disabled>");
+            setEmptyText("<bluetooth is disabled>\n\nuse SIMULATOR to try the app");
             if (menu != null) {
                 listItems.clear();
                 listAdapter.notifyDataSetChanged();
                 menu.findItem(R.id.ble_scan).setEnabled(false);
             }
         } else {
-            setEmptyText("<use SCAN to refresh devices>");
+            setEmptyText("<use SCAN to refresh devices>\n\nno boat nearby? use SIMULATOR");
             if (menu != null)
                 menu.findItem(R.id.ble_scan).setEnabled(true);
         }
@@ -191,6 +191,9 @@ public class DevicesFragment extends ListFragment {
         int id = item.getItemId();
         if (id == R.id.ble_scan) {
             startScan();
+            return true;
+        } else if (id == R.id.simulator) {
+            openDevice(SimulatedSocket.ADDRESS);
             return true;
         } else if (id == R.id.ble_scan_stop) {
             stopScan();
@@ -303,8 +306,13 @@ public class DevicesFragment extends ListFragment {
     public void onListItemClick(@NonNull ListView l, @NonNull View v, int position, long id) {
         stopScan();
         BluetoothUtil.Device device = listItems.get(position-1);
+        openDevice(device.getDevice().getAddress());
+    }
+
+    private void openDevice(String address) {
+        stopScan();
         Bundle args = new Bundle();
-        args.putString("device", device.getDevice().getAddress());
+        args.putString("device", address);
         Fragment fragment = new TerminalFragment();
         fragment.setArguments(args);
         getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "terminal").addToBackStack(null).commit();
