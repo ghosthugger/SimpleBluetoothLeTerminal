@@ -215,18 +215,20 @@ class BmsMonitor {
         batteryTemp.setVisibility(bat.length() > 0 ? View.VISIBLE : View.GONE);
 
         // everything else (alternator a*, unnamed) in the alternator card
-        int shown = 0;
+        int shown = 0, engine = 0;
         if (list != null) {
             for (BmsStatus.Temperature temp : list) {
                 if (temp.isBattery()) continue;
                 shown++;
+                if (temp.isAlternator()) engine++;
                 LinearLayout row = new LinearLayout(c);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, dp(4), 0, dp(4));
 
                 TextView label = new TextView(c);
-                label.setText(temp.isAlternator() ? "Sensor " + temp.name : temp.name);
+                // two engines: alternator sensors a1, a2 shown as engine 1, 2 in name order
+                label.setText(temp.isAlternator() ? "Engine " + engine + "\n" + temp.name : temp.name);
                 label.setTextColor(color(R.color.monitorLabel));
                 label.setLayoutParams(new LinearLayout.LayoutParams(dp(80), LinearLayout.LayoutParams.WRAP_CONTENT));
 
