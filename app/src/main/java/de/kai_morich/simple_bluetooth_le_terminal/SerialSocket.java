@@ -30,7 +30,7 @@ import java.util.UUID;
  *   - read + status is returned by SerialListener
  */
 @SuppressLint("MissingPermission") // various BluetoothGatt, BluetoothDevice methods
-class SerialSocket extends BluetoothGattCallback {
+class SerialSocket extends BluetoothGattCallback implements SerialConnection {
 
     /**
      * delegate device specific behaviour to inner class
@@ -109,11 +109,11 @@ class SerialSocket extends BluetoothGattCallback {
         };
     }
 
-    String getName() {
+    public String getName() {
         return device.getName() != null ? device.getName() : device.getAddress();
     }
 
-    void disconnect() {
+    public void disconnect() {
         Log.d(TAG, "disconnect");
         listener = null; // ignore remaining data and errors
         device = null;
@@ -149,7 +149,7 @@ class SerialSocket extends BluetoothGattCallback {
     /**
      * connect-success and most connect-errors are returned asynchronously to listener
      */
-    void connect(SerialListener listener) throws IOException {
+    public void connect(SerialListener listener) throws IOException {
         if(connected || gatt != null)
             throw new IOException("already connected");
         canceled = false;
@@ -346,7 +346,7 @@ class SerialSocket extends BluetoothGattCallback {
     /*
      * write
      */
-    void write(byte[] data) throws IOException {
+    public void write(byte[] data) throws IOException {
         if(canceled || !connected || writeCharacteristic == null)
             throw new IOException("not connected");
         byte[] data0;
