@@ -24,6 +24,12 @@
             android:id="@+id/tab_terminal"
             style="@style/TabButton"
             android:text="@string/tab_terminal" />
+
+        <RadioButton
+            android:id="@+id/tab_simulator"
+            style="@style/TabButton"
+            android:text="@string/tab_simulator"
+            android:visibility="gone" />
     </RadioGroup>
 
     <FrameLayout
@@ -34,6 +40,20 @@
         <include
             android:id="@+id/monitor_view"
             layout="@layout/view_monitor" />
+
+        <ScrollView
+            android:id="@+id/simulator_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/simulator_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp" />
+        </ScrollView>
 
         <LinearLayout
             android:id="@+id/terminal_view"

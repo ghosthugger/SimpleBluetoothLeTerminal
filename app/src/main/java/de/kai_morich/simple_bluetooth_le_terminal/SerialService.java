@@ -50,7 +50,7 @@ public class SerialService extends Service implements SerialListener {
     private final ArrayDeque<QueueItem> queue1, queue2;
     private final QueueItem lastRead;
 
-    private SerialSocket socket;
+    private SerialConnection socket;
     private SerialListener listener;
     private boolean connected;
 
@@ -81,7 +81,7 @@ public class SerialService extends Service implements SerialListener {
     /**
      * Api
      */
-    public void connect(SerialSocket socket) throws IOException {
+    public void connect(SerialConnection socket) throws IOException {
         socket.connect(this);
         this.socket = socket;
         connected = true;

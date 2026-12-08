@@ -14,6 +14,7 @@
 
     <string name="tab_monitor">Monitor</string>
     <string name="tab_terminal">Terminal</string>
+    <string name="tab_simulator">Simulator</string>
     <string name="dash">–</string>
 
     <string name="monitor_waiting">Waiting for data…</string>

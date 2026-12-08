@@ -70,8 +70,10 @@ public class TerminalFragment extends Fragment implements ServiceConnection, Ser
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable pollRunnable = this::poll;
     private final StringBuilder lineBuffer = new StringBuilder();
-    private View monitorView, terminalView;
+    private final SimulatorPanel simulatorPanel = new SimulatorPanel();
+    private View monitorView, terminalView, simulatorView;
     private boolean monitorVisible = true;
+    private boolean simulatorVisible = false;
     private boolean started = false;
 
     /*
@@ -180,9 +182,22 @@ public class TerminalFragment extends Fragment implements ServiceConnection, Ser
                 getString(R.string.action_resume_charging), getString(R.string.action_resume_confirm), "bp=1"));
         view.findViewById(R.id.btn_limit_charging).setOnClickListener(v -> showLimitDialog());
 
+        simulatorView = view.findViewById(R.id.simulator_view);
+        boolean simulator = SimulatedSocket.isSimulator(deviceAddress);
+        view.findViewById(R.id.tab_simulator).setVisibility(simulator ? View.VISIBLE : View.GONE);
+        if(simulator)
+            simulatorPanel.build(view.findViewById(R.id.simulator_content));
+
         RadioGroup viewSwitch = view.findViewById(R.id.view_switch);
-        viewSwitch.check(monitorVisible ? R.id.tab_monitor : R.id.tab_terminal);
-        viewSwitch.setOnCheckedChangeListener((group, checkedId) -> setMonitorVisible(checkedId == R.id.tab_monitor));
+        viewSwitch.check(monitorVisible ? R.id.tab_monitor : simulatorVisible ? R.id.tab_simulator : R.id.tab_terminal);
+        viewSwitch.setOnCheckedChangeListener((group, checkedId) -> {
+            simulatorVisible = checkedId == R.id.tab_simulator;
+            boolean monitor = checkedId == R.id.tab_monitor;
+            if(monitor != monitorVisible)
+                setMonitorVisible(monitor);
+            else
+                applyMonitorVisible();
+        });
         applyMonitorVisible();
         return view;
     }
@@ -190,6 +205,7 @@ public class TerminalFragment extends Fragment implements ServiceConnection, Ser
     @Override
     public void onDestroyView() {
         handler.removeCallbacks(pollRunnable);
+        simulatorPanel.setVisible(false);
         super.onDestroyView();
     }
 
@@ -256,10 +272,14 @@ public class TerminalFragment extends Fragment implements ServiceConnection, Ser
      */
     private void connect() {
         try {
-            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-            BluetoothDevice device = bluetoothAdapter.getRemoteDevice(deviceAddress);
             status("connecting...");
             connected = Connected.Pending;
+            if(SimulatedSocket.isSimulator(deviceAddress)) {
+                service.connect(new SimulatedSocket());
+                return;
+            }
+            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+            BluetoothDevice device = bluetoothAdapter.getRemoteDevice(deviceAddress);
             SerialSocket socket = new SerialSocket(getActivity().getApplicationContext(), device);
             service.connect(socket);
         } catch (Exception e) {
@@ -341,9 +361,15 @@ public class TerminalFragment extends Fragment implements ServiceConnection, Ser
             handler.removeCallbacks(pollRunnable);
     }
 
+    private void applySimulatorVisible() {
+        simulatorView.setVisibility(simulatorVisible ? View.VISIBLE : View.GONE);
+        simulatorPanel.setVisible(simulatorVisible);
+    }
+
     private void applyMonitorVisible() {
+        applySimulatorVisible();
         monitorView.setVisibility(monitorVisible ? View.VISIBLE : View.GONE);
-        terminalView.setVisibility(monitorVisible ? View.GONE : View.VISIBLE);
+        terminalView.setVisibility(monitorVisible || simulatorVisible ? View.GONE : View.VISIBLE);
         if(getActivity() != null)
             getActivity().invalidateOptionsMenu();
     }
