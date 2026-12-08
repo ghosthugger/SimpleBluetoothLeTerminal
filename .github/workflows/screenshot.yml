@@ -33,14 +33,17 @@ jobs:
             sleep 45
             ./gradlew --no-daemon connectedDebugAndroidTest
             adb pull /sdcard/monitor.png monitor.png
+            adb pull /sdcard/sim-monitor.png sim-monitor.png
+            adb pull /sdcard/sim-controls.png sim-controls.png
+            adb pull /sdcard/sim-terminal.png sim-terminal.png
       - uses: actions/upload-artifact@v4
         with:
           name: monitor-screenshot
-          path: monitor.png
+          path: '*.png'
       - name: Commit screenshot to the branch
         run: |
-          mkdir -p docs && cp monitor.png docs/monitor.png
+          mkdir -p docs && cp *.png docs/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/monitor.png
+          git add docs/*.png
           git commit -m "Update monitor screenshot [skip ci]" && git push || echo "no change"
