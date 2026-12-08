@@ -7,4 +7,11 @@
     <color name="colorRecieveText">#00FF00</color>
     <color name="colorSendText">#82CAFF</color>
     <color name="colorStatusText">#FFDB58</color>
+
+    <color name="monitorCard">#1FFFFFFF</color>
+    <color name="monitorLabel">#B3FFFFFF</color>
+    <color name="monitorGood">#66BB6A</color>
+    <color name="monitorWarn">#FFCA28</color>
+    <color name="monitorBad">#E53935</color>
+    <color name="monitorCharge">#4FC3F7</color>
 </resources>

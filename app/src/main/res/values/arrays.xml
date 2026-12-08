@@ -10,4 +10,10 @@
         <item>\u000a</item>
         <item></item>
     </string-array>
+    <string-array name="limit_names">
+        <item>−0.05 V per cell (2 flashes)</item>
+        <item>−0.10 V per cell (3 flashes)</item>
+        <item>−0.15 V per cell (4 flashes)</item>
+        <item>−0.20 V per cell (5 flashes)</item>
+    </string-array>
 </resources>

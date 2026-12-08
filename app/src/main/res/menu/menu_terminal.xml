@@ -7,6 +7,10 @@
         android:title="Clear"
         app:showAsAction="always" />
     <item
+        android:id="@+id/monitorSettings"
+        android:title="Monitor settings"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/newline"
         android:title="Newline"
         app:showAsAction="never" />

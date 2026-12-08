@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Simple BLE Terminal</string>
+    <string name="app_name">BMS4S Monitor</string>
     <string name="devices">Bluetooth LE Devices</string>
 
     <string name="bluetooth_permission_title">Bluetooth permission</string>
@@ -11,5 +11,32 @@
     <string name="location_permission_denied">As location permission has not been granted, this app cannot scan for Bluetooth LE devices.</string>
 
     <string name="pairing_request">PAIRING requested\n-> Perform pairing steps. Connect again</string>
+
+    <string name="tab_monitor">Monitor</string>
+    <string name="tab_terminal">Terminal</string>
+    <string name="dash">–</string>
+
+    <string name="monitor_waiting">Waiting for data…</string>
+    <string name="monitor_battery">Battery</string>
+    <string name="monitor_soc_label">State of charge</string>
+    <string name="monitor_cells">Cells</string>
+    <string name="monitor_temperatures">Temperatures</string>
+    <string name="monitor_no_temps">No temperature sensors reported</string>
+    <string name="monitor_energy">Energy since connected</string>
+    <string name="monitor_energy_in">Charged in</string>
+    <string name="monitor_energy_out">Used</string>
+    <string name="monitor_state">Status</string>
+    <string name="monitor_actions">Actions</string>
+
+    <string name="action_stop_charging">Stop charging</string>
+    <string name="action_limit_charging">Charge less (going home)…</string>
+    <string name="action_resume_charging">Normal charging / mute alarm</string>
+    <string name="action_stop_charging_confirm">Lower the stop voltage by 2 V so that all charging stops now? This is the same as holding the BMS button for 6 flashes. It resets when you press Normal charging or the BMS is switched off.</string>
+    <string name="action_limit_title">Lower the stop voltage</string>
+    <string name="action_resume_confirm">Reset the stop voltage to normal and mute any alarm? Same as a single press on the BMS button.</string>
+
+    <string name="settings_title">Monitor settings</string>
+    <string name="settings_interval">Update interval (seconds)</string>
+    <string name="settings_pin">PIN, sent as du= before actions (leave empty if not needed)</string>
 
 </resources>

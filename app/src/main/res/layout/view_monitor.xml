@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/monitor_status"
+            style="@style/MonitorLabel"
+            android:layout_marginBottom="8dp"
+            android:text="@string/monitor_waiting" />
+
+        <TextView
+            android:id="@+id/monitor_alarm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_alarm"
+            android:padding="12dp"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- Battery overview -->
+        <LinearLayout style="@style/MonitorCard">
+
+            <TextView style="@style/MonitorHeader" android:text="@string/monitor_battery" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/monitor_soc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-light"
+                        android:text="@string/dash"
+                        android:textColor="@android:color/white"
+                        android:textSize="56sp" />
+
+                    <TextView
+                        android:id="@+id/monitor_soc_now"
+                        style="@style/MonitorLabel"
+                        android:text="@string/monitor_soc_label" />
+
+                    <ProgressBar
+                        android:id="@+id/monitor_soc_bar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="16dp"
+                        android:max="100" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/monitor_pack_voltage"
+                        style="@style/MonitorValue"
+                        android:text="@string/dash" />
+
+                    <TextView
+                        android:id="@+id/monitor_current"
+                        style="@style/MonitorValue"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/dash" />
+
+                    <TextView
+                        android:id="@+id/monitor_power"
+                        style="@style/MonitorLabel"
+                        android:layout_marginTop="4dp"
+                        android:text="" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Cells -->
+        <LinearLayout style="@style/MonitorCard">
+
+            <TextView style="@style/MonitorHeader" android:text="@string/monitor_cells" />
+
+            <LinearLayout
+                android:id="@+id/monitor_cells"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/monitor_cell_spread"
+                style="@style/MonitorLabel"
+                android:layout_marginTop="4dp"
+                android:text="" />
+        </LinearLayout>
+
+        <!-- Temperatures -->
+        <LinearLayout style="@style/MonitorCard">
+
+            <TextView style="@style/MonitorHeader" android:text="@string/monitor_temperatures" />
+
+            <LinearLayout
+                android:id="@+id/monitor_temps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Energy -->
+        <LinearLayout style="@style/MonitorCard">
+
+            <TextView style="@style/MonitorHeader" android:text="@string/monitor_energy" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView style="@style/MonitorLabel" android:text="@string/monitor_energy_in" />
+
+                    <TextView
+                        android:id="@+id/monitor_energy_in"
+                        style="@style/MonitorValue"
+                        android:textColor="@color/monitorCharge"
+                        android:text="@string/dash" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView style="@style/MonitorLabel" android:text="@string/monitor_energy_out" />
+
+                    <TextView
+                        android:id="@+id/monitor_energy_out"
+                        style="@style/MonitorValue"
+                        android:textColor="@color/monitorWarn"
+                        android:text="@string/dash" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/monitor_energy_since"
+                style="@style/MonitorLabel"
+                android:layout_marginTop="4dp"
+                android:text="" />
+        </LinearLayout>
+
+        <!-- State -->
+        <LinearLayout style="@style/MonitorCard">
+
+            <TextView style="@style/MonitorHeader" android:text="@string/monitor_state" />
+
+            <TextView
+                android:id="@+id/monitor_charge_state"
+                style="@style/MonitorValue"
+                android:textSize="16sp"
+                android:text="@string/dash" />
+
+            <TextView
+                android:id="@+id/monitor_load_state"
+                style="@style/MonitorValue"
+                android:layout_marginTop="4dp"
+                android:textSize="16sp"
+                android:text="@string/dash" />
+
+            <TextView
+                android:id="@+id/monitor_extra_bat"
+                style="@style/MonitorLabel"
+                android:layout_marginTop="4dp"
+                android:text="" />
+        </LinearLayout>
+
+        <!-- Actions -->
+        <LinearLayout style="@style/MonitorCard">
+
+            <TextView style="@style/MonitorHeader" android:text="@string/monitor_actions" />
+
+            <Button
+                android:id="@+id/btn_stop_charging"
+                style="@style/MonitorButton"
+                android:text="@string/action_stop_charging" />
+
+            <Button
+                android:id="@+id/btn_limit_charging"
+                style="@style/MonitorButton"
+                android:text="@string/action_limit_charging" />
+
+            <Button
+                android:id="@+id/btn_resume_charging"
+                style="@style/MonitorButton"
+                android:text="@string/action_resume_charging" />
+
+            <TextView
+                android:id="@+id/monitor_response"
+                style="@style/MonitorLabel"
+                android:layout_marginTop="8dp"
+                android:fontFamily="monospace"
+                android:textSize="12sp"
+                android:text="" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
