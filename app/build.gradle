@@ -6,6 +6,7 @@ android {
         targetSdk 36
         minSdk 21
         vectorDrawables.useSupportLibrary true
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         applicationId "de.kai_morich.simple_bluetooth_le_terminal"
         applicationIdSuffix ".bms4s" // installs next to the original Simple BLE Terminal
@@ -32,4 +33,7 @@ dependencies {
     implementation libs.androidx.appcompat
     implementation libs.material
     testImplementation libs.junit
+    androidTestImplementation libs.androidx.test.core
+    androidTestImplementation libs.androidx.test.runner
+    androidTestImplementation libs.androidx.test.ext.junit
 }

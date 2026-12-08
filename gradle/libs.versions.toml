@@ -2,9 +2,15 @@
 appcompat = "1.7.1"
 gradle = "9.1.0"
 junit = "4.13.2"
+testCore = "1.6.1"
+testRunner = "1.6.2"
+testExtJunit = "1.2.1"
 material = "1.13.0"
 
 [libraries]
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "testCore" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "testRunner" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "testExtJunit" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "gradle" }
