@@ -41,6 +41,10 @@ public class MonitorScreenshotTest {
                 monitor.refreshAge(true, 20_000);
             });
             Thread.sleep(1500);
+            // close any system dialog the fresh emulator shows (e.g. launcher not responding)
+            InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                    .executeShellCommand("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS").close();
+            Thread.sleep(1500);
             InstrumentationRegistry.getInstrumentation().getUiAutomation()
                     .executeShellCommand("screencap -p /sdcard/monitor.png").close();
             Thread.sleep(1500);
