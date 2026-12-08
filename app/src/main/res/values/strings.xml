@@ -18,7 +18,7 @@
 
     <string name="monitor_waiting">Waiting for data…</string>
     <string name="monitor_soc_label">State of charge</string>
-    <string name="monitor_alternator">Alternator</string>
+    <string name="monitor_alternator">Alternators</string>
     <string name="monitor_no_temps">No alternator temperature sensors reported</string>
     <string name="monitor_energy">Energy since connected</string>
     <string name="monitor_energy_in">Charged in</string>
