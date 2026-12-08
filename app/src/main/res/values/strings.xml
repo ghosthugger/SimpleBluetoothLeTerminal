@@ -17,11 +17,9 @@
     <string name="dash">–</string>
 
     <string name="monitor_waiting">Waiting for data…</string>
-    <string name="monitor_battery">Battery</string>
     <string name="monitor_soc_label">State of charge</string>
-    <string name="monitor_cells">Cells</string>
-    <string name="monitor_temperatures">Temperatures</string>
-    <string name="monitor_no_temps">No temperature sensors reported</string>
+    <string name="monitor_alternator">Alternators</string>
+    <string name="monitor_no_temps">No alternator temperature sensors reported</string>
     <string name="monitor_energy">Energy since connected</string>
     <string name="monitor_energy_in">Charged in</string>
     <string name="monitor_energy_out">Used</string>

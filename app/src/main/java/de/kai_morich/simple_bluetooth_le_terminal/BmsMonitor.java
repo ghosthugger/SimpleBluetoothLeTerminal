@@ -23,11 +23,9 @@ import java.util.Locale;
  */
 class BmsMonitor {
 
-    // LFP cell voltage range shown by the cell bars
-    private static final float CELL_MIN = 2.8f;
-    private static final float CELL_MAX = 3.65f;
-    private static final float CELL_LOW = 3.1f;   // default VoltWarn
-    private static final float CELL_HIGH = 3.55f;
+    // default alternator limits from the manual: t4 target 95 C, t5 pause charging 100 C
+    private static final int ALT_TARGET = 95;
+    private static final int ALT_MAX = 100;
     private static final long MAX_INTEGRATION_GAP_MS = 60_000;
     private static final int MAX_RESPONSE_LINES = 6;
 
@@ -37,12 +35,11 @@ class BmsMonitor {
     private final ArrayDeque<String> responses = new ArrayDeque<>();
 
     private View root;
-    private TextView status, alarm, soc, socNow, packVoltage, current, power, cellSpread;
+    private TextView status, alarm, soc, socNow, packVoltage, current, power, flowLabel, cellSpread, batteryTemp;
     private TextView energyIn, energyOut, energySinceText, chargeState, loadState, extraBat, response;
-    private ProgressBar socBar;
-    private LinearLayout cells, temps;
-    private final TextView[] cellValues = new TextView[4];
-    private final ProgressBar[] cellBars = new ProgressBar[4];
+    private BatteryView battery;
+    private FlowArrowView flowArrow;
+    private LinearLayout temps;
 
     void bind(View root) {
         this.root = root;
@@ -50,11 +47,13 @@ class BmsMonitor {
         alarm = root.findViewById(R.id.monitor_alarm);
         soc = root.findViewById(R.id.monitor_soc);
         socNow = root.findViewById(R.id.monitor_soc_now);
-        socBar = root.findViewById(R.id.monitor_soc_bar);
+        battery = root.findViewById(R.id.monitor_battery);
+        flowArrow = root.findViewById(R.id.monitor_flow_arrow);
+        flowLabel = root.findViewById(R.id.monitor_flow_label);
+        batteryTemp = root.findViewById(R.id.monitor_battery_temp);
         packVoltage = root.findViewById(R.id.monitor_pack_voltage);
         current = root.findViewById(R.id.monitor_current);
         power = root.findViewById(R.id.monitor_power);
-        cells = root.findViewById(R.id.monitor_cells);
         cellSpread = root.findViewById(R.id.monitor_cell_spread);
         temps = root.findViewById(R.id.monitor_temps);
         energyIn = root.findViewById(R.id.monitor_energy_in);
@@ -64,7 +63,6 @@ class BmsMonitor {
         loadState = root.findViewById(R.id.monitor_load_state);
         extraBat = root.findViewById(R.id.monitor_extra_bat);
         response = root.findViewById(R.id.monitor_response);
-        buildCellRows();
         render();
         renderResponses();
     }
@@ -120,43 +118,6 @@ class BmsMonitor {
         }
     }
 
-    private void buildCellRows() {
-        cells.removeAllViews();
-        Context c = ctx();
-        for (int i = 0; i < 4; i++) {
-            LinearLayout row = new LinearLayout(c);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(3), 0, dp(3));
-
-            TextView label = new TextView(c);
-            label.setText("Cell " + (i + 1));
-            label.setTextColor(color(R.color.monitorLabel));
-            label.setLayoutParams(new LinearLayout.LayoutParams(dp(56), LinearLayout.LayoutParams.WRAP_CONTENT));
-
-            ProgressBar bar = new ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal);
-            bar.setMax(1000);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(10), 1f);
-            lp.setMargins(0, 0, dp(10), 0);
-            bar.setLayoutParams(lp);
-
-            TextView value = new TextView(c);
-            value.setTextColor(color(android.R.color.white));
-            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            value.setTypeface(android.graphics.Typeface.MONOSPACE);
-            value.setGravity(Gravity.END);
-            value.setLayoutParams(new LinearLayout.LayoutParams(dp(72), LinearLayout.LayoutParams.WRAP_CONTENT));
-            value.setText(R.string.dash);
-
-            row.addView(label);
-            row.addView(bar);
-            row.addView(value);
-            cells.addView(row);
-            cellBars[i] = bar;
-            cellValues[i] = value;
-        }
-    }
-
     private void render() {
         if (root == null)
             return;
@@ -171,37 +132,34 @@ class BmsMonitor {
         alarm.setText(alarmText == null ? "" : "⚠ " + alarmText);
 
         soc.setText(st.soc + "%");
-        socNow.setText(String.format(Locale.US, "State of charge, right now %d%%", st.socNow));
-        socBar.setProgress(Math.max(0, Math.min(100, st.soc)));
-        socBar.setProgressTintList(ColorStateList.valueOf(color(st.soc < 20 ? R.color.monitorBad : st.soc < 40 ? R.color.monitorWarn : R.color.monitorGood)));
-
+        socNow.setText(String.format(Locale.US, "right now %d%%", st.socNow));
         packVoltage.setText(String.format(Locale.US, "%.2f V", st.packVoltage()));
+        battery.set(st.cells, st.soc);
+
         if (Math.abs(st.current) < 0.05f) {
             current.setText("0.0 A");
             current.setTextColor(color(android.R.color.white));
-            power.setText("Idle");
+            power.setText("");
+            flowLabel.setText("Idle, nothing in or out");
+            flowArrow.set(FlowArrowView.Direction.NONE, color(R.color.monitorLabel));
         } else if (st.current > 0) {
-            current.setText(String.format(Locale.US, "▲ %.1f A", st.current));
+            current.setText(String.format(Locale.US, "%.1f A", st.current));
             current.setTextColor(color(R.color.monitorCharge));
-            power.setText(String.format(Locale.US, "Charging %.0f W", st.power()));
+            power.setText(String.format(Locale.US, "%.0f W", st.power()));
+            power.setTextColor(color(R.color.monitorCharge));
+            flowLabel.setText("Charging, into the battery");
+            flowArrow.set(FlowArrowView.Direction.UP, color(R.color.monitorCharge));
         } else {
-            current.setText(String.format(Locale.US, "▼ %.1f A", -st.current));
+            current.setText(String.format(Locale.US, "%.1f A", -st.current));
             current.setTextColor(color(R.color.monitorWarn));
-            power.setText(String.format(Locale.US, "Using %.0f W", -st.power()));
+            power.setText(String.format(Locale.US, "%.0f W", -st.power()));
+            power.setTextColor(color(R.color.monitorWarn));
+            flowLabel.setText("Discharging, out to the loads");
+            flowArrow.set(FlowArrowView.Direction.DOWN, color(R.color.monitorWarn));
         }
 
         float min = st.minCell(), max = st.maxCell();
-        for (int i = 0; i < 4; i++) {
-            float v = st.cells[i];
-            cellValues[i].setText(String.format(Locale.US, "%.3f V", v));
-            int progress = Math.round((v - CELL_MIN) / (CELL_MAX - CELL_MIN) * 1000f);
-            cellBars[i].setProgress(Math.max(0, Math.min(1000, progress)));
-            int c = v < CELL_LOW ? R.color.monitorBad : v > CELL_HIGH ? R.color.monitorWarn : R.color.monitorGood;
-            cellBars[i].setProgressTintList(ColorStateList.valueOf(color(c)));
-            cellValues[i].setTypeface(android.graphics.Typeface.MONOSPACE,
-                    (v == max || v == min) && max - min >= 0.010f ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-        }
-        cellSpread.setText(String.format(Locale.US, "Difference highest − lowest: %.0f mV", (max - min) * 1000f));
+        cellSpread.setText(String.format(Locale.US, "Cell difference %.0f mV", (max - min) * 1000f));
 
         renderTemps(st);
 
@@ -240,32 +198,74 @@ class BmsMonitor {
         temps.removeAllViews();
         Context c = ctx();
         List<BmsStatus.Temperature> list = st == null ? null : st.sortedTemperatures();
-        if (list == null || list.isEmpty()) {
+
+        // battery sensors go under the battery graphic
+        StringBuilder bat = new StringBuilder();
+        boolean batWarn = false;
+        if (list != null) {
+            for (BmsStatus.Temperature t : list) {
+                if (!t.isBattery()) continue;
+                if (bat.length() > 0) bat.append("   ");
+                bat.append("Battery ").append(t.name).append("  ").append(t.celsius).append(" °C");
+                batWarn |= t.celsius >= 50 || t.celsius <= 5;
+            }
+        }
+        batteryTemp.setText(bat);
+        batteryTemp.setTextColor(color(batWarn ? R.color.monitorWarn : R.color.monitorLabel));
+        batteryTemp.setVisibility(bat.length() > 0 ? View.VISIBLE : View.GONE);
+
+        // everything else (alternator a*, unnamed) in the alternator card
+        int shown = 0, engine = 0;
+        if (list != null) {
+            for (BmsStatus.Temperature temp : list) {
+                if (temp.isBattery()) continue;
+                shown++;
+                if (temp.isAlternator()) engine++;
+                LinearLayout row = new LinearLayout(c);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(0, dp(4), 0, dp(4));
+
+                TextView label = new TextView(c);
+                // two engines: alternator sensors a1, a2 shown as engine 1, 2 in name order
+                label.setText(temp.isAlternator() ? "Engine " + engine + "\n" + temp.name : temp.name);
+                label.setTextColor(color(R.color.monitorLabel));
+                label.setLayoutParams(new LinearLayout.LayoutParams(dp(80), LinearLayout.LayoutParams.WRAP_CONTENT));
+
+                int col = temp.celsius >= ALT_TARGET ? R.color.monitorBad : temp.celsius >= ALT_TARGET - 15 ? R.color.monitorWarn : R.color.monitorGood;
+                ProgressBar bar = new ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal);
+                bar.setMax(ALT_MAX);
+                bar.setProgress(Math.max(0, Math.min(ALT_MAX, temp.celsius)));
+                bar.setProgressTintList(ColorStateList.valueOf(color(col)));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(12), 1f);
+                lp.setMargins(0, 0, dp(12), 0);
+                bar.setLayoutParams(lp);
+
+                TextView value = new TextView(c);
+                value.setText(temp.celsius + " °C");
+                value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+                value.setTextColor(color(col));
+                value.setGravity(Gravity.END);
+                value.setLayoutParams(new LinearLayout.LayoutParams(dp(84), LinearLayout.LayoutParams.WRAP_CONTENT));
+
+                row.addView(label);
+                row.addView(bar);
+                row.addView(value);
+                temps.addView(row);
+            }
+        }
+        if (shown == 0) {
             TextView t = new TextView(c);
             t.setText(st == null ? ctx().getString(R.string.dash) : ctx().getString(R.string.monitor_no_temps));
             t.setTextColor(color(R.color.monitorLabel));
             temps.addView(t);
-            return;
-        }
-        for (BmsStatus.Temperature temp : list) {
-            LinearLayout row = new LinearLayout(c);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setPadding(0, dp(2), 0, dp(2));
-            TextView label = new TextView(c);
-            String kind = temp.isBattery() ? "Battery" : temp.isAlternator() ? "Alternator" : "Sensor";
-            label.setText(kind + " " + temp.name);
-            label.setTextColor(color(R.color.monitorLabel));
-            label.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            TextView value = new TextView(c);
-            value.setText(temp.celsius + " °C");
-            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            int col = R.color.monitorGood;
-            if (temp.isBattery() && (temp.celsius >= 50 || temp.celsius <= 5)) col = R.color.monitorWarn;
-            if (temp.isAlternator() && temp.celsius >= 95) col = R.color.monitorWarn;
-            value.setTextColor(color(col));
-            row.addView(label);
-            row.addView(value);
-            temps.addView(row);
+        } else {
+            TextView note = new TextView(c);
+            note.setText(String.format(Locale.US, "Charging is turned down from %d °C and paused at %d °C (default t4/t5)", ALT_TARGET, ALT_MAX));
+            note.setTextColor(color(R.color.monitorLabel));
+            note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            note.setPadding(0, dp(4), 0, 0);
+            temps.addView(note);
         }
     }
 
