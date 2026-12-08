@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
@@ -179,7 +180,12 @@ public class SerialService extends Service implements SerialListener {
         // @drawable/ic_notification created with Android Studio -> New -> Image Asset using @color/colorPrimaryDark as background color
         // Android < API 21 does not support vectorDrawables in notifications, so both drawables used here, are created as .png instead of .xml
         Notification notification = builder.build();
-        startForeground(Constants.NOTIFY_MANAGER_START_FOREGROUND_SERVICE, notification);
+        if (socket instanceof SimulatedSocket && Build.VERSION.SDK_INT >= 34) {
+            // the simulator is no Bluetooth device, and Bluetooth permission may not be granted
+            startForeground(Constants.NOTIFY_MANAGER_START_FOREGROUND_SERVICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING);
+        } else {
+            startForeground(Constants.NOTIFY_MANAGER_START_FOREGROUND_SERVICE, notification);
+        }
     }
 
     private void cancelNotification() {
